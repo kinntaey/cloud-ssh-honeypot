@@ -1,0 +1,1 @@
+@reboot cd /home/cowrie/my-honeypot && PATH=/home/cowrie/my-honeypot/cowrie-env/bin:/usr/bin:/bin cowrie start >> /home/cowrie/my-honeypot/var/log/cowrie/cron-start.log 2>&1

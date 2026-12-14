@@ -1,0 +1,422 @@
+{
+    "title": "Cowrie Honeypot Overview",
+    "description": "",
+    "inputs": {
+        "input_global_trp": {
+            "options": {
+                "defaultValue": "-24h@h,now",
+                "token": "global_time"
+            },
+            "title": "Time Range",
+            "type": "input.timerange"
+        }
+    },
+    "defaults": {
+        "dataSources": {
+            "ds.search": {
+                "options": {
+                    "queryParameters": {
+                        "earliest": "$global_time.earliest$",
+                        "latest": "$global_time.latest$"
+                    }
+                }
+            },
+            "ds.spl2": {
+                "options": {
+                    "queryParameters": {
+                        "earliest": "$global_time.earliest$",
+                        "latest": "$global_time.latest$"
+                    }
+                }
+            }
+        },
+        "visualizations": {
+            "global": {
+                "showProgressBar": true
+            }
+        }
+    },
+    "visualizations": {
+        "viz_5WATVvww": {
+            "containerOptions": {},
+            "context": {},
+            "dataSources": {
+                "primary": "ds_xKTxfj1R"
+            },
+            "options": {},
+            "showLastUpdated": false,
+            "showProgressBar": true,
+            "title": "Login Attempts",
+            "type": "splunk.singlevalue"
+        },
+        "viz_AjqxcvEw": {
+            "dataSources": {
+                "primary": "ds_N5Bn5o35"
+            },
+            "options": {
+                "count": 20,
+                "dataOverlayMode": "none",
+                "drilldown": "none",
+                "showInternalFields": false,
+                "showRowNumbers": false
+            },
+            "title": "Captured Files",
+            "type": "splunk.table"
+        },
+        "viz_Hiuu4iqy": {
+            "containerOptions": {},
+            "context": {},
+            "dataSources": {
+                "primary": "ds_1h5D0GDm"
+            },
+            "options": {},
+            "showLastUpdated": false,
+            "showProgressBar": true,
+            "title": "Total Sessions",
+            "type": "splunk.singlevalue"
+        },
+        "viz_PIqEPLKB": {
+            "dataSources": {
+                "primary": "ds_YlTO7cAU"
+            },
+            "options": {
+                "count": 20,
+                "dataOverlayMode": "none",
+                "drilldown": "none",
+                "showInternalFields": false,
+                "showRowNumbers": false
+            },
+            "title": "Top Commands",
+            "type": "splunk.table"
+        },
+        "viz_WUlVTHZ8": {
+            "dataSources": {
+                "primary": "ds_YVP1WjXv"
+            },
+            "options": {
+                "count": 20,
+                "dataOverlayMode": "none",
+                "drilldown": "none",
+                "showInternalFields": false,
+                "showRowNumbers": false
+            },
+            "title": "Top Credentials",
+            "type": "splunk.table"
+        },
+        "viz_eBaV3AMf": {
+            "containerOptions": {},
+            "context": {},
+            "dataSources": {
+                "primary": "ds_8egmDX4Q"
+            },
+            "options": {},
+            "showLastUpdated": false,
+            "showProgressBar": true,
+            "title": "Unique Source IPs",
+            "type": "splunk.singlevalue"
+        },
+        "viz_eSlGn9As": {
+            "dataSources": {
+                "primary": "ds_y0jzSCxZ"
+            },
+            "options": {
+                "count": 20,
+                "dataOverlayMode": "none",
+                "drilldown": "none",
+                "showInternalFields": false,
+                "showRowNumbers": false
+            },
+            "title": "Shared SSH Client Fingerprints (HASSH)",
+            "type": "splunk.table"
+        },
+        "viz_jtd8NoFV": {
+            "dataSources": {
+                "primary": "ds_BMeaRMmq"
+            },
+            "options": {
+                "count": 20,
+                "dataOverlayMode": "none",
+                "drilldown": "none",
+                "showInternalFields": false,
+                "showRowNumbers": false
+            },
+            "title": "Top Source IPs",
+            "type": "splunk.table"
+        },
+        "viz_rMTWa3eh": {
+            "containerOptions": {},
+            "context": {},
+            "dataSources": {
+                "primary": "ds_T4eZlRTf"
+            },
+            "options": {},
+            "showLastUpdated": false,
+            "showProgressBar": true,
+            "title": "Unique Files Captured",
+            "type": "splunk.singlevalue"
+        },
+        "viz_vXw91AKW": {
+            "containerOptions": {},
+            "context": {},
+            "dataSources": {
+                "primary": "ds_GUE9bO8U"
+            },
+            "options": {},
+            "showLastUpdated": false,
+            "showProgressBar": true,
+            "title": "Connections per Hour",
+            "type": "splunk.column"
+        }
+    },
+    "dataSources": {
+        "ds_1h5D0GDm": {
+            "name": "Total Sessions search",
+            "options": {
+                "query": "index=cowrie eventid=cowrie.session.connect NOT src_ip IN (\"127.0.0.1\", \"<MY_TEST_IP>\")\n| stats count as sessions",
+                "queryParameters": {
+                    "earliest": "$global_time.earliest$",
+                    "latest": "$global_time.latest$",
+                    "sampleRatio": 1
+                }
+            },
+            "type": "ds.search"
+        },
+        "ds_8egmDX4Q": {
+            "name": "Unique Source IPs search",
+            "options": {
+                "query": "index=cowrie eventid=cowrie.session.connect NOT src_ip IN (\"127.0.0.1\", \"<MY_TEST_IP>\")\n| stats dc(src_ip) as unique_ips",
+                "queryParameters": {
+                    "earliest": "$global_time.earliest$",
+                    "latest": "$global_time.latest$",
+                    "sampleRatio": 1
+                }
+            },
+            "type": "ds.search"
+        },
+        "ds_BMeaRMmq": {
+            "name": "Top Source IPs search",
+            "options": {
+                "query": "index=cowrie eventid=cowrie.session.connect NOT src_ip IN (\"127.0.0.1\", \"<MY_TEST_IP>\")\n| stats count as sessions by src_ip\n| iplocation src_ip\n| table src_ip Country sessions\n| sort - sessions\n| head 10",
+                "queryParameters": {
+                    "earliest": "$global_time.earliest$",
+                    "latest": "$global_time.latest$",
+                    "sampleRatio": 1
+                }
+            },
+            "type": "ds.search"
+        },
+        "ds_GUE9bO8U": {
+            "name": "Connections per Hour - Table search",
+            "options": {
+                "query": "index=cowrie eventid=cowrie.session.connect NOT src_ip IN (\"127.0.0.1\", \"<MY_TEST_IP>\")\n| timechart span=1h count as connections",
+                "queryParameters": {
+                    "earliest": "$global_time.earliest$",
+                    "latest": "$global_time.latest$",
+                    "sampleRatio": 1
+                }
+            },
+            "type": "ds.search"
+        },
+        "ds_N5Bn5o35": {
+            "name": "Captured Files search",
+            "options": {
+                "query": "index=cowrie eventid IN (\"cowrie.session.file_download\", \"cowrie.session.file_upload\") NOT src_ip IN (\"127.0.0.1\", \"<MY_TEST_IP>\")\n| eval file_name=coalesce(filename, destfile)\n| eval verdict=case(\n    shasum=\"e60d7a3c7b85036f7b63c754c9d3f41b7c0e7a4029a4876d59685eb17392d204\", \"Malware: HEUR:Trojan.Linux.Miner.gen (Kaspersky)\",\n    shasum=\"af77b643964afd794460d28ab8a11b0ec8790cd5463abfde126613a4f3bccd32\", \"Benign: bot shell test script\",\n    true(), \"Not yet analysed\")\n| stats count min(_time) as first_seen values(src_ip) as source_ips by shasum file_name eventid verdict\n| convert ctime(first_seen)\n| table first_seen source_ips eventid file_name shasum verdict count",
+                "queryParameters": {
+                    "earliest": "$global_time.earliest$",
+                    "latest": "$global_time.latest$",
+                    "sampleRatio": 1
+                }
+            },
+            "type": "ds.search"
+        },
+        "ds_T4eZlRTf": {
+            "name": "Unique Files Captured search",
+            "options": {
+                "query": "index=cowrie eventid IN (\"cowrie.session.file_download\", \"cowrie.session.file_upload\") NOT src_ip IN (\"127.0.0.1\", \"<MY_TEST_IP>\")\n| stats dc(shasum) as unique_files",
+                "queryParameters": {
+                    "earliest": "$global_time.earliest$",
+                    "latest": "$global_time.latest$",
+                    "sampleRatio": 1
+                }
+            },
+            "type": "ds.search"
+        },
+        "ds_YVP1WjXv": {
+            "name": "Top Credentials search",
+            "options": {
+                "query": "index=cowrie eventid IN (\"cowrie.login.success\", \"cowrie.login.failed\") NOT src_ip IN (\"127.0.0.1\", \"<MY_TEST_IP>\")\n| eval result=if(eventid=\"cowrie.login.success\", \"success\", \"failed\")\n| stats count by username password result\n| sort - count\n| head 10",
+                "queryParameters": {
+                    "earliest": "$global_time.earliest$",
+                    "latest": "$global_time.latest$",
+                    "sampleRatio": 1
+                }
+            },
+            "type": "ds.search"
+        },
+        "ds_YlTO7cAU": {
+            "name": "Top Commands search 2",
+            "options": {
+                "query": "index=cowrie eventid=cowrie.command.input NOT src_ip IN (\"127.0.0.1\", \"<MY_TEST_IP>\")\n| eval command=substr(input, 1, 60)\n| stats count dc(src_ip) as unique_ips by command\n| sort - count\n| head 5",
+                "queryParameters": {
+                    "earliest": "$global_time.earliest$",
+                    "latest": "$global_time.latest$",
+                    "sampleRatio": 1
+                }
+            },
+            "type": "ds.search"
+        },
+        "ds_xKTxfj1R": {
+            "name": "Login Attempts search",
+            "options": {
+                "query": "index=cowrie eventid IN (\"cowrie.login.success\", \"cowrie.login.failed\") NOT src_ip IN (\"127.0.0.1\", \"<MY_TEST_IP>\")\n| stats count as login_attempts",
+                "queryParameters": {
+                    "earliest": "$global_time.earliest$",
+                    "latest": "$global_time.latest$",
+                    "sampleRatio": 1
+                }
+            },
+            "type": "ds.search"
+        },
+        "ds_y0jzSCxZ": {
+            "name": "Shared SSH Client Fingerprints _HASSH_ search",
+            "options": {
+                "query": "index=cowrie eventid=cowrie.client.kex NOT src_ip IN (\"127.0.0.1\", \"<MY_TEST_IP>\")\n| stats dc(src_ip) as unique_ips count as sessions values(src_ip) as source_ips by hassh\n| where unique_ips > 1\n| sort - unique_ips",
+                "queryParameters": {
+                    "earliest": "$global_time.earliest$",
+                    "latest": "$global_time.latest$",
+                    "sampleRatio": 1
+                }
+            },
+            "type": "ds.search"
+        }
+    },
+    "layout": {
+        "globalInputs": [
+            "input_global_trp"
+        ],
+        "layoutDefinitions": {
+            "layout_1": {
+                "options": {
+                    "height": 960,
+                    "width": 1440
+                },
+                "structure": [
+                    {
+                        "item": "viz_vXw91AKW",
+                        "position": {
+                            "h": 250,
+                            "w": 1440,
+                            "x": 0,
+                            "y": 0
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_Hiuu4iqy",
+                        "position": {
+                            "h": 150,
+                            "w": 359,
+                            "x": 0,
+                            "y": 250
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_5WATVvww",
+                        "position": {
+                            "h": 150,
+                            "w": 361,
+                            "x": 359,
+                            "y": 250
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_eBaV3AMf",
+                        "position": {
+                            "h": 150,
+                            "w": 359,
+                            "x": 720,
+                            "y": 250
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_rMTWa3eh",
+                        "position": {
+                            "h": 150,
+                            "w": 361,
+                            "x": 1079,
+                            "y": 250
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_WUlVTHZ8",
+                        "position": {
+                            "h": 300,
+                            "w": 720,
+                            "x": 0,
+                            "y": 400
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_jtd8NoFV",
+                        "position": {
+                            "h": 300,
+                            "w": 720,
+                            "x": 720,
+                            "y": 400
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_PIqEPLKB",
+                        "position": {
+                            "h": 300,
+                            "w": 720,
+                            "x": 0,
+                            "y": 700
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_eSlGn9As",
+                        "position": {
+                            "h": 300,
+                            "w": 720,
+                            "x": 720,
+                            "y": 700
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_AjqxcvEw",
+                        "position": {
+                            "h": 278,
+                            "w": 1440,
+                            "x": 0,
+                            "y": 1000
+                        },
+                        "type": "block"
+                    }
+                ],
+                "type": "grid"
+            }
+        },
+        "options": {},
+        "tabs": {
+            "items": [
+                {
+                    "label": "Overview",
+                    "layoutId": "layout_1"
+                }
+            ]
+        }
+    },
+    "applicationProperties": {
+        "hideEdit": false,
+        "hideExport": false
+    }
+}

@@ -1,0 +1,26 @@
+18,19c18,19
+< cdrom:x:24:phil
+< floppy:x:25:phil
+---
+> cdrom:x:24:deploy
+> floppy:x:25:deploy
+22,23c22,23
+< audio:x:29:phil
+< dip:x:30:phil
+---
+> audio:x:29:deploy
+> dip:x:30:deploy
+33c33
+< video:x:44:phil
+---
+> video:x:44:deploy
+35c35
+< plugdev:x:46:phil
+---
+> plugdev:x:46:deploy
+42d41
+< vboxsf:x:103:
+44c43
+< phil:x:1000:
+---
+> deploy:x:1000:

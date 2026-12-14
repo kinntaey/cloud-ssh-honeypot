@@ -1,0 +1,6 @@
+*.pem
+*.key
+*.zip
+samples/
+downloads/
+.DS_Store

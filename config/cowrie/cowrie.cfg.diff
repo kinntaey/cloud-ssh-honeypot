@@ -1,0 +1,14 @@
+63c63
+< # contents_path = /opt/cowrie/honeyfs
+---
+> contents_path = /home/cowrie/my-honeypot/honeyfs
+543c543
+< # filesystem = /path/to/custom-fs.pickle
+---
+> filesystem = /home/cowrie/my-honeypot/custom/fs.pickle
+629,630c629,630
+< kernel_version = 6.1.0-21-amd64
+< kernel_build_string = #1 SMP PREEMPT_DYNAMIC Debian 6.1.90-1 (2024-05-03)
+---
+> kernel_version = 6.1.0-38-cloud-amd64
+> kernel_build_string = #1 SMP PREEMPT_DYNAMIC Debian 6.1.147-1 (2025-08-02)
