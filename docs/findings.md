@@ -21,7 +21,7 @@ Threat analysis of traffic captured by the Cowrie honeypot. All figures are at t
 
 Most connections never attempted a login. They opened a session, exchanged SSH keys and left, which fits large-scale scanners that only map which hosts answer on port 22.
 
-## Finding 1. Cryptominer dropped over SFTP
+## Finding 1. SSH worm with an embedded cryptominer dropped over SFTP
 
 | Field | Value |
 |---|---|
@@ -56,9 +56,11 @@ The attacker's Go-based client logged in with a weak root password, uploaded a s
 
 Without the `DYNAMIC` segment the loader cannot link the binary, so this copy cannot run. The code is intact, so static analysis is still possible. The five minute gap suggests the client gave up on a slow transfer, but this is an inference. The same truncated hash has been on VirusTotal since 2023, so other sensors appear to have captured the same cut.
 
-**Why it matters.** No commands were needed. An exposed SSH service with a guessable root password is enough to be turned into mining capacity. The `sshd` name is a cheap way to blend into a process list.
+**What the binary is.** Static analysis in Ghidra showed it is not just a miner. It is a self-spreading Go SSH worm that guesses SSH passwords, copies itself to new hosts over SFTP as `sshd`, persists as a `systemd-worker` service, reports to a Discord webhook and runs an embedded, unmodified XMRig 6.16.4 from memory. That explains the session above. The upload was the worm's own spreading routine, and `183.92.151.73` is probably another infected host rather than the operator. Full report in [malware-analysis.md](malware-analysis.md).
 
-**Detection idea.** Alert on `cowrie.session.file_upload` from any session, and on any binary written under a name that matches a system daemon.
+**Why it matters.** No commands were needed. An exposed SSH service with a guessable root password is enough to be turned into mining capacity and into a new launch point for the worm.
+
+**Detection.** YARA rules, Splunk hunting searches and IOCs from the analysis are in [detection/](../detection/) and [ioc/](../ioc/).
 
 ## Finding 2. One tool behind eight IPs
 
@@ -156,4 +158,5 @@ Of 343 commands run in the emulated shell, 324 failed. Cowrie does not support e
 
 - Enrich source IPs with AbuseIPDB through its API.
 - Replace hardcoded verdicts with a CSV lookup.
-- Static analysis of the miner with Ghidra in an isolated VM (in progress).
+- Validate the Splunk hunting searches against the live index.
+- Obtain a complete copy of the sample to recover the password list, pool and wallet.

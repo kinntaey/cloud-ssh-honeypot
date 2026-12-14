@@ -1,0 +1,40 @@
+id,type,subtype,value,category,source,evidence,confidence,notes
+IOC-001,hash,sha256,e60d7a3c7b85036f7b63c754c9d3f41b7c0e7a4029a4876d59685eb17392d204,primary,sample file,sha256sum of uploaded file 'sshd' (Cowrie shasum),high,"Truncated copy (24,838,144 of 30,304,472 bytes). Full original hash unknown"
+IOC-002,hash,sha1,aa01cead8cfa6bd5b63f6b5736956bd3260c4ae1,primary,sample file,sha1sum,high,Same file as above
+IOC-003,hash,md5,6d6f196d147c989c3600f60bc557d4f5,primary,sample file,md5sum,high,Same file as above
+IOC-004,hash,sha256,6f445252494a0908ab51d526e09134cebc33a199384771acd58c4a87f1ffc063,fp_prone,embedded blob 1,"Base64 at file 0x375aa0 (len 0x8f765a), decoded by 0x560040 called at 0x6b56a1",high,"Official XMRig 6.16.4 linux-static-x64 binary, byte-identical to the GitHub release. Legitimate software; indicates mining, not this family"
+IOC-005,hash,gnu_build_id,300bf5c7e304c732122f0b0fa290bda984441bd6,primary,sample file,NT_GNU_BUILD_ID note at file 0x30c,high,Build-specific
+IOC-006,hash,go_build_id,TegskTGfBzL5ZXVeATJZ/Kg4gGwZNHviZINPIVp6K/-aw3x4amOW3feyTomlq7/WXkOJPhAhVPtgkpGtlhH,primary,sample file,Go BUILDID note at file 0x350,high,Build-specific
+IOC-007,network,ip,183.92.151.73,primary,Cowrie session 72237da28daa,SSH login root/ubuntu then SFTP upload of 'sshd' on 2026-12-13,medium,"Source of the upload, likely an already infected host rather than operator infrastructure"
+IOC-008,network,hassh,98ddc5604ef6a1006a2b49a58759fbe6,fp_prone,Cowrie session 72237da28daa,Client KEX fingerprint of the uploader,medium,Go x/crypto/ssh clients share this fingerprint; combine with other signals
+IOC-009,network,ssh_client_version,SSH-2.0-Go,fp_prone,Cowrie session 72237da28daa,Client banner; sample links golang.org/x/crypto/ssh (file 0x2cce43 area),medium,Default banner of any Go SSH client
+IOC-010,network,url,https://discord.com/api/webhooks/960954050583613549/[REDACTED],primary,sample file,"String at file 0x35a713 len 120, referenced at 0x6b41ce, 0x6b9989, 0x6bdfca, 0x6be13d, 0x6be44d, 0x6be5bd; POSTed as application/json via 0x601020",high,Token redacted in this repository. Webhook id snowflake decodes to 2022-04-05T17:28:19Z
+IOC-011,network,domain,discord.com,fp_prone,sample file,Host of the webhook above,low,Legitimate service. Hunt on the webhook path /api/webhooks/960954050583613549/ instead
+IOC-012,network,url,https://api.ipify.org/,fp_prone,sample file,Referenced at 0x6bb9dd in public-IP lookup routine 0x6bb920,low,Benign public IP service
+IOC-013,network,url,https://ident.me/,fp_prone,sample file,Referenced at 0x6bb9f8 (0x6bb920),low,Benign public IP service
+IOC-014,network,url,https://checkip.amazonaws.com/,fp_prone,sample file,Referenced at 0x6bba13 (0x6bb920),low,Benign public IP service
+IOC-015,network,url,http://ipgrab.io/,fp_prone,sample file,Referenced at 0x6bba2e (0x6bb920),low,Benign public IP service
+IOC-016,network,url,http://inet-ip.info/ip,fp_prone,sample file,Referenced at 0x6bba49 (0x6bb920),low,Benign public IP service
+IOC-017,network,url,https://ip.seeip.org/,fp_prone,sample file,Referenced at 0x6bba64 (0x6bb920),low,Benign public IP service
+IOC-018,network,url,http://ipinfo.io/ip,fp_prone,sample file,Referenced at 0x6bba7f (0x6bb920),low,Benign public IP service
+IOC-019,network,domain,donate.v2.xmrig.com,fp_prone,embedded blob 1,XMRig default dev-donate host (blob1 strings),low,Stock XMRig behaviour; appears wherever XMRig runs with donate level > 0
+IOC-020,network,domain,donate.ssl.xmrig.com,fp_prone,embedded blob 1,XMRig default dev-donate host (blob1 strings),low,Stock XMRig behaviour
+IOC-021,network,listen,0.0.0.0:22/tcp (non-OpenSSH process),primary,sample file,String at file 0x345fb5 used at 0x6b95bb by SSH server setup 0x6b93a0,medium,Malware replaces sshd; a Go binary listening on 22 is the signal
+IOC-022,host,file_path,/bin/systemd-worker,primary,sample file,"ExecStart string at file 0x34e25f, used in 0x6b4420",high,Persistence copy of the binary (inferred copy target)
+IOC-023,host,file_path,/lib/systemd/system/systemd-worker.service,primary,sample file,"String at file 0x35410a, used in 0x6b4420 with unit template at 0x35a19b",high,systemd unit
+IOC-024,host,command,service systemd-worker enable || systemctl enable systemd-worker.service,primary,sample file,"String at file 0x359588, run via sh -c in 0x6b4420 (0x6b45a3)",high,
+IOC-025,host,file_path,/tmp/.jpecggmkwmcssjj,primary,sample file,"String at file 0x34a3e1, used at 0x6b3eb5 / 0x6b3dd2",high,Single-instance lock file
+IOC-026,host,file_name,sshd (uploaded to ./<random dir>/sshd),primary,sample file + Cowrie,Strings '/sshd' at file 0x344937 used in 0x6bd0e0; Cowrie filename 'sshd',medium,Name collides with the real OpenSSH daemon; check path and hash
+IOC-027,host,command,chmod +x ./<dir>/sshd; nohup ./<dir>/sshd <args> &,primary,sample file,"Fragments at file 0x3467ec, 0x344bf6, 0x345785, 0x344bf0, 0x34439e assembled in 0x6bd0e0 (0x6bdafd..0x6bdba6) and run over SSH via 0x695fc0",high,Reconstructed from fragments; argument list is runtime data
+IOC-028,host,process,exec of /proc/self/fd/<n> (memfd) with -a -o -u -p [--nicehash],primary,sample file,"memfd_create syscall 0x13f at 0x69f5d8, path format at file 0x34810a, launch in 0x6b5100 / 0x6b5600",high,Fileless miner launch
+IOC-029,host,process,runuser -u <user> -- bash spawned by a non-OpenSSH process,primary,sample file,Strings used at 0x6ba95e..0x6ba9bf in session handler 0x6ba520,medium,
+IOC-030,host,file_path,"/etc/ssh/ssh_host_{ecdsa,ed25519,rsa}_key read by non-OpenSSH process",fp_prone,sample file,"Strings at file 0x34d0f1, 0x34e225, 0x34c215 used in 0x6b93a0",medium,Also read by legitimate sshd
+IOC-031,host,file_path,"/root/.ssh/id_rsa, /home/*/.ssh/id_rsa, known_hosts",fp_prone,sample file,Strings used in 0x6bca00 (0x6bcaca..0x6bccd1),medium,Credential access for lateral movement
+IOC-032,string,literal,"Please type ""I am human"" to prove that you are human: ",primary,sample file,"File 0x3574f1, ref 0x6ba6bf",high,Visible to anyone who logs in to an infected host
+IOC-033,string,literal,^(sharepeer)(\s)(.*)$,primary,sample file,"File 0x34a4dd, ref 0x6b850b in 0x6b7f20",high,P2P command
+IOC-034,string,literal,^(sharerigconfig)(\s)([A-Za-z0-9+=\/]+)$,primary,sample file,"File 0x35357d, ref 0x6b8529",high,P2P command
+IOC-035,string,literal,^(shareupdateinfo)(\s)([A-Za-z0-9+=\/]+)$,primary,sample file,"File 0x353c12, ref 0x6b8542",high,P2P command
+IOC-036,string,literal,"json:""xmrig_poolAddr"" / json:""nbminer_poolAddr""",primary,sample file,"File 0x2d582e, 0x2d60a2",high,Miner config struct tags
+IOC-037,string,literal,*main._rig_config / attackqueue *[]main.credential,primary,sample file,"File 0x2cd362, 0x2d7473",high,Go type names
+IOC-038,string,literal,"{""content"": ""わあわあ""}",primary,sample file,"File 0x351347 (34 bytes), posted by 0x6b4180",medium,Static Discord message
+IOC-039,string,literal,"usernames root,user,ubuntu,debian,admin + pairs pi/raspberry, ftp/ftp",primary,sample file,Built in 0x6bc120 (0x6bc194..0x6bc28c),high,82-entry password table at VA 0x1f2e8c0 is missing (truncated)

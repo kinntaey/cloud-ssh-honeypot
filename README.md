@@ -35,7 +35,7 @@ Internet attackers
 Figures below are at the time of writing and exclude my own test traffic.
 
 - **200+ SSH sessions from 118 unique source IPs.** The first external connection arrived about 40 minutes after port 22 was opened.
-- **A Linux cryptominer uploaded over SFTP.** A 24 MB x86-64 ELF named `sshd` was dropped by a single visit with no commands run. 37 of 62 VirusTotal engines flag it, mostly as a coinminer. The capture holds only about 82% of the original file.
+- **A self-spreading SSH worm carrying a cryptominer.** A 24 MB Go binary named `sshd` was uploaded over SFTP with no commands run. Static analysis showed it guesses SSH passwords, copies itself to new hosts, persists as a systemd service, reports to a Discord webhook and runs an embedded XMRig from memory. Only about 82% of the file arrived, so the wallet and password list could not be recovered. See [docs/malware-analysis.md](docs/malware-analysis.md).
 - **One tool behind many IPs.** Eight source IPs shared the same HASSH client fingerprint, pointing to a single scanning tool or operator rotating addresses.
 - **Automated honeypot filtering.** Two IPs with the same HASSH ran an identical 78-command script that tests the shell with known-answer checks, profiles CPU and GPU, and fingerprints error messages. Its helpers are named `_filter_*`, and no payload followed.
 
@@ -67,9 +67,12 @@ The honeypot is designed to be attacked, so the work went into making sure an at
 | Persistence | iptables rules saved with `iptables-persistent`, Cowrie started from cron `@reboot`, Splunk and the forwarder managed by systemd. All verified across a reboot |
 | Fingerprinting | Default Cowrie artefacts replaced, including hostname, kernel version, `/proc/version`, the default user in `/etc/passwd`, `/etc/shadow`, `/etc/group` and the fake filesystem pickle |
 
-Configuration files for every change above are in [config/](config/).
+Reasoning and commands are in [docs/hardening.md](docs/hardening.md), and the build steps are in [docs/setup.md](docs/setup.md).
 
 ## Validation
+
+Problems hit along the way, and how they were fixed, are in [docs/troubleshooting.md](docs/troubleshooting.md).
+
 
 | Check | Result |
 |---|---|
@@ -91,15 +94,24 @@ config/
 splunk/
   dashboard.json       Dashboard Studio source
 docs/
+  setup.md             Build guide
+  hardening.md         Hardening steps and reasoning
   findings.md          Threat analysis
+  troubleshooting.md   Problems hit and how they were fixed
+  malware-analysis.md  Static analysis of the captured worm
+  malware-analysis-worklog.md  Analysis log, tools and verification
+detection/
+  yara/                YARA rules, tested for false positives
+  splunk/              Hunting searches (unverified)
+  suricata/            Hunting rules (unverified)
+ioc/                   IOCs as CSV and JSON
 ```
 
 Placeholders such as `<SPLUNK_PRIVATE_IP>` and `<MY_TEST_IP>` replace real addresses.
 
 ## Roadmap
 
-- Static analysis of the captured miner with Ghidra in an isolated VM, published as `docs/malware-analysis.md` with YARA rules and Splunk hunting searches
-- Build guide and troubleshooting notes
+- Validate the Splunk hunting searches and Suricata rules
 - AbuseIPDB enrichment and a CSV lookup for file verdicts
 
 ## Known limitations
@@ -113,10 +125,11 @@ Placeholders such as `<SPLUNK_PRIVATE_IP>` and `<MY_TEST_IP>` replace real addre
 
 ## Safety notes
 
-- No malware is stored in this repository. Captured files are referenced by SHA-256 only.
+- No malware is stored in this repository. Captured files are referenced by SHA-256 only, and the sample was analysed statically in a separate VM without ever being run.
+- The Discord webhook token found in the sample is redacted.
 - No keys, passwords, account IDs or public IPs of the lab are included.
 - The honeypot runs in an isolated AWS account with a budget alert.
 
 ## Tech stack
 
-AWS EC2 and security groups, Ubuntu 24.04, Cowrie, iptables, systemd, cron, Linux ACLs, Splunk Enterprise, Splunk Universal Forwarder, SPL, Dashboard Studio, MITRE ATT&CK
+AWS EC2 and security groups, Ubuntu 24.04, Cowrie, Ghidra, REA, YARA, iptables, systemd, cron, Linux ACLs, Splunk Enterprise, Splunk Universal Forwarder, SPL, Dashboard Studio, MITRE ATT&CK

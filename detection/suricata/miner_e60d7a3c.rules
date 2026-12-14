@@ -1,0 +1,14 @@
+# Suricata rules for sample e60d7a3c...d204 (Go SSH worm with embedded XMRig)
+# STATUS: UNVERIFIED. Syntax checked only if noted in WORKLOG. Not tested against traffic.
+# The Discord webhook is reached over HTTPS, so its path (/api/webhooks/960954050583613549/) is not visible
+# on the wire. These rules are HUNTING rules with known false positives. Tune $HOME_NET to servers only.
+
+# 1. Server-class host resolving or connecting to Discord (webhook C2/reporting). FP: any Discord use.
+alert dns $HOME_NET any -> any 53 (msg:"HUNT Linux server DNS query for discord.com (possible webhook reporting, e60d7a3c)"; dns.query; content:"discord.com"; nocase; endswith; classtype:policy-violation; sid:9100001; rev:1; metadata:confidence low, status unverified;)
+alert tls $HOME_NET any -> $EXTERNAL_NET 443 (msg:"HUNT Linux server TLS to discord.com (possible webhook reporting, e60d7a3c)"; tls.sni; content:"discord.com"; nocase; endswith; classtype:policy-violation; sid:9100002; rev:1; metadata:confidence low, status unverified;)
+
+# 2. Go SSH client banner leaving the network toward port 22 (worm propagation). FP: legitimate Go SSH tools.
+alert ssh $HOME_NET any -> $EXTERNAL_NET 22 (msg:"HUNT Outbound SSH from Go client banner (possible SSH worm propagation, e60d7a3c)"; ssh.software; content:"Go"; startswith; classtype:trojan-activity; threshold:type both, track by_src, count 20, seconds 300; sid:9100003; rev:1; metadata:confidence low, status unverified;)
+
+# 3. Plain-HTTP public-IP lookups used by the sample (0x6bb920). FP: any script that checks its public IP.
+alert http $HOME_NET any -> $EXTERNAL_NET any (msg:"HUNT Plain-HTTP public IP lookup ipgrab.io/inet-ip.info/ipinfo.io (e60d7a3c)"; flow:to_server,established; http.host; pcre:"/^(ipgrab\.io|inet-ip\.info|ipinfo\.io)$/i"; classtype:policy-violation; sid:9100004; rev:1; metadata:confidence low, status unverified;)
